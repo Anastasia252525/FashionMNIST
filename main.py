@@ -1,4 +1,5 @@
 from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from PIL import Image, ImageOps
 import numpy as np
@@ -6,6 +7,14 @@ import tensorflow as tf
 import io
 
 app = FastAPI(title="Fashion MNIST Classifier")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  
+    allow_credentials=False, 
+    allow_methods=["*"],     
+    allow_headers=["*"],     
+)
 
 # Загружаем модель
 model = tf.keras.models.load_model("fashion_mnist_model.keras")
