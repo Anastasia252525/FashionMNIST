@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Распознавание одежды</title>
+    <style>
+        body { font-family: Arial; text-align: center; background-color: #f4f4f9; padding-top: 50px; }
+        .container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); display: inline-block; }
+        input[type="file"] { margin: 20px 0; }
+        button { background-color: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #2980b9; }
+        #result { margin-top: 20px; font-size: 20px; font-weight: bold; color: #2c3e50; }
+        img { max-width: 200px; margin-top: 20px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Классификатор одежды</h1>
+        <p>Загрузите фото предмета одежды (Fashion-MNIST)</p>
+        <input type="file" id="imageInput" accept="image/*">
+        <br>
+        <button onclick="uploadImage()">Распознать</button>
+        <div id="result"></div>
+        <img id="preview" style="display:none;">
+    </div>
+
+    <script>
+        async function uploadImage() {
+            const fileInput = document.getElementById('imageInput');
+            const resultDiv = document.getElementById('result');
+            const previewImg = document.getElementById('preview');
+
+            if (fileInput.files.length === 0) {
+                alert("Пожалуйста, выберите файл!");
+                return;
+            }
+
+            // Показываем превью картинки
+            const file = fileInput.files[0];
+            previewImg.src = URL.createObjectURL(file);
+            previewImg.style.display = 'block';
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            resultDiv.innerText = "Анализируем...";
+
+            try {
+                // ВАЖНО: замените URL на ваш после деплоя на Render!
+                const response = await fetch("https://ВАШ-СЕРВИС.onrender.com/predict/", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultDiv.innerText = `Результат: ${data.class_name} (Уверенность: ${(data.confidence * 100).toFixed(2)}%)`;
+                } else {
+                    resultDiv.innerText = "Ошибка: " + data.detail;
+                }
+            } catch (error) {
+                resultDiv.innerText = "Ошибка соединения с сервером.";
+            }
+        }
+    </script>
+</body>
+</html>
